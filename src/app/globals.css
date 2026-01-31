@@ -1,26 +1,416 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
+  --background: #fafafa;
   --foreground: #171717;
+  --accent: #2563eb;
+  --accent-light: #3b82f6;
+
+  /* Premium gradient palette */
+  --gradient-start: #f8fafc;
+  --gradient-mid: #f1f5f9;
+  --gradient-end: #e2e8f0;
+  --gradient-warm: #fef3c7;
+
+  /* Soft accent blobs */
+  --blob-blue: rgba(59, 130, 246, 0.07);
+  --blob-purple: rgba(139, 92, 246, 0.06);
+  --blob-emerald: rgba(16, 185, 129, 0.05);
+  --blob-amber: rgba(245, 158, 11, 0.04);
+  --blob-rose: rgba(244, 63, 94, 0.03);
+
+  /* Glass effect cards */
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --card-bg-hover: rgba(255, 255, 255, 0.95);
+  --card-border: rgba(255, 255, 255, 0.7);
+  --card-shadow: rgba(0, 0, 0, 0.04);
+
+  /* Elevated sections */
+  --section-bg: rgba(255, 255, 255, 0.75);
+  --section-border: rgba(255, 255, 255, 0.6);
+
+  /* Inputs */
+  --input-bg: #ffffff;
+  --input-border: #e5e7eb;
+
+  /* Noise overlay */
+  --noise-opacity: 0.02;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.dark {
+  --background: #0c1222;
+  --foreground: #f1f5f9;
+  --accent: #3b82f6;
+  --accent-light: #60a5fa;
+
+  /* Dark mode gradients - rich navy tones */
+  --gradient-start: #0c1222;
+  --gradient-mid: #111827;
+  --gradient-end: #1e293b;
+  --gradient-warm: rgba(245, 158, 11, 0.05);
+
+  /* Darker, richer blobs */
+  --blob-blue: rgba(59, 130, 246, 0.12);
+  --blob-purple: rgba(139, 92, 246, 0.1);
+  --blob-emerald: rgba(16, 185, 129, 0.08);
+  --blob-amber: rgba(245, 158, 11, 0.06);
+  --blob-rose: rgba(244, 63, 94, 0.05);
+
+  /* Dark glass cards */
+  --card-bg: rgba(30, 41, 59, 0.85);
+  --card-bg-hover: rgba(30, 41, 59, 0.95);
+  --card-border: rgba(51, 65, 85, 0.7);
+  --card-shadow: rgba(0, 0, 0, 0.2);
+
+  /* Dark sections */
+  --section-bg: rgba(30, 41, 59, 0.75);
+  --section-border: rgba(51, 65, 85, 0.6);
+
+  /* Dark inputs */
+  --input-bg: #1e293b;
+  --input-border: #334155;
+
+  --noise-opacity: 0.03;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
+  background:
+    linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-mid) 35%, var(--gradient-end) 70%, var(--gradient-mid) 100%);
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Subtle noise texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: var(--noise-opacity);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Page wrapper with decorative blobs */
+.page-background {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+}
+
+/* Primary blue blob - top right */
+.page-background::before {
+  content: '';
+  position: fixed;
+  top: -15%;
+  right: -8%;
+  width: 700px;
+  height: 700px;
+  background: radial-gradient(
+    ellipse at center,
+    var(--blob-blue) 0%,
+    transparent 65%
+  );
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  filter: blur(40px);
+}
+
+/* Secondary purple blob - bottom left */
+.page-background::after {
+  content: '';
+  position: fixed;
+  bottom: -12%;
+  left: -8%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(
+    ellipse at center,
+    var(--blob-purple) 0%,
+    transparent 65%
+  );
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  filter: blur(50px);
+}
+
+/* Emerald accent blob - center */
+.page-accent-blob {
+  position: fixed;
+  top: 35%;
+  left: 50%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(
+    ellipse at center,
+    var(--blob-emerald) 0%,
+    transparent 60%
+  );
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  transform: translateX(-50%);
+  filter: blur(60px);
+}
+
+/* Additional warm accent blob */
+.page-warm-blob {
+  position: fixed;
+  top: 60%;
+  right: 15%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(
+    ellipse at center,
+    var(--blob-amber) 0%,
+    transparent 60%
+  );
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  filter: blur(70px);
+}
+
+/* Rose accent blob - adds depth */
+.page-rose-blob {
+  position: fixed;
+  bottom: 20%;
+  left: 20%;
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(
+    ellipse at center,
+    var(--blob-rose) 0%,
+    transparent 60%
+  );
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  filter: blur(60px);
+}
+
+/* Premium glass card effect */
+.card-elevated {
+  background: var(--card-bg);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px var(--card-shadow),
+    0 4px 8px var(--card-shadow),
+    0 8px 16px var(--card-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.dark .card-elevated {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.15),
+    0 4px 8px rgba(0, 0, 0, 0.12),
+    0 8px 16px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.card-elevated:hover {
+  background: var(--card-bg-hover);
+  box-shadow:
+    0 2px 4px var(--card-shadow),
+    0 8px 16px var(--card-shadow),
+    0 16px 32px var(--card-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.dark .card-elevated:hover {
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    0 8px 16px rgba(0, 0, 0, 0.15),
+    0 16px 32px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Elevated section panels */
+.section-elevated {
+  background: var(--section-bg);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--section-border);
+  border-radius: 20px;
+  box-shadow:
+    0 1px 3px var(--card-shadow),
+    0 4px 12px var(--card-shadow),
+    0 8px 24px var(--card-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.dark .section-elevated {
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.15),
+    0 4px 12px rgba(0, 0, 0, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Hero gradient for landing sections */
+.hero-gradient {
+  background: linear-gradient(
+    180deg,
+    rgba(248, 250, 252, 0.95) 0%,
+    rgba(241, 245, 249, 0.85) 50%,
+    rgba(226, 232, 240, 0.75) 100%
+  );
+}
+
+.dark .hero-gradient {
+  background: linear-gradient(
+    180deg,
+    rgba(12, 18, 34, 0.95) 0%,
+    rgba(17, 24, 39, 0.85) 50%,
+    rgba(30, 41, 59, 0.75) 100%
+  );
+}
+
+/* Content section background */
+.content-section {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(248, 250, 252, 0.5) 10%,
+    rgba(248, 250, 252, 0.5) 90%,
+    transparent 100%
+  );
+}
+
+.dark .content-section {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(12, 18, 34, 0.5) 10%,
+    rgba(12, 18, 34, 0.5) 90%,
+    transparent 100%
+  );
+}
+
+/* Subtle divider */
+.divider-gradient {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--card-border) 20%,
+    var(--card-border) 80%,
+    transparent 100%
+  );
+}
+
+/* Typography */
+h1 {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Smooth radius consistency */
+.rounded-premium {
+  border-radius: 16px;
+}
+
+.rounded-premium-sm {
+  border-radius: 12px;
+}
+
+.rounded-premium-lg {
+  border-radius: 24px;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --card-bg: rgba(255, 255, 255, 0.95);
+    --section-bg: rgba(255, 255, 255, 0.95);
+    --card-border: rgba(0, 0, 0, 0.2);
+  }
+
+  .dark {
+    --card-bg: rgba(30, 41, 59, 0.95);
+    --section-bg: rgba(30, 41, 59, 0.95);
+    --card-border: rgba(255, 255, 255, 0.2);
+  }
 }

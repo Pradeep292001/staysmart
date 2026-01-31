@@ -1,0 +1,210 @@
+// Prisma schema for PostgreSQL
+// https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================
+// USER MODEL
+// ============================================
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  phone         String?   @unique
+  image         String?
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  bookings Booking[]
+  accounts Account[]
+  sessions Session[]
+
+  @@index([email])
+  @@index([phone])
+}
+
+// ============================================
+// AUTH MODELS (NextAuth.js compatible)
+// ============================================
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ============================================
+// PROPERTY MODEL
+// ============================================
+model Property {
+  id          String   @id @default(cuid())
+  name        String
+  description String?  @db.Text
+  image       String
+  city        String
+  address     String?
+  latitude    Float?
+  longitude   Float?
+  rating      Float    @default(0)
+  reviewCount Int      @default(0)
+  pricePerNight Decimal @db.Decimal(10, 2)
+  currency    String   @default("INR")
+  amenities   String[] @default([])
+  propertyType String  @default("Hotel")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  bookings Booking[]
+
+  @@index([city])
+  @@index([isActive])
+  @@index([pricePerNight])
+}
+
+// ============================================
+// BOOKING MODEL
+// ============================================
+model Booking {
+  id            String   @id @default(cuid())
+  orderId       String   @unique
+
+  // Property reference
+  propertyId    String?
+  property      Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+
+  // Denormalized property data (for historical records)
+  stayId        String
+  stayName      String
+  stayImage     String
+  stayCity      String
+
+  // User reference
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userEmail     String
+
+  // Booking details
+  checkIn       DateTime
+  checkOut      DateTime
+  guests        Int
+  rooms         Int      @default(1)
+
+  // Pricing (using Decimal for money)
+  pricePerNight Decimal  @db.Decimal(10, 2)
+  nights        Int
+  subtotal      Decimal  @db.Decimal(10, 2)
+  taxes         Decimal  @db.Decimal(10, 2)
+  total         Decimal  @db.Decimal(10, 2)
+  currency      String   @default("INR")
+
+  // Status
+  status        BookingStatus @default(CONFIRMED)
+
+  // Payment
+  paymentId     String?
+  paymentMethod String?
+  paidAt        DateTime?
+
+  // Cancellation
+  cancelledAt   DateTime?
+  cancelReason  String?
+  refundAmount  Decimal?  @db.Decimal(10, 2)
+  refundedAt    DateTime?
+
+  // Timestamps
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+  @@index([userEmail])
+  @@index([propertyId])
+  @@index([status])
+  @@index([checkIn])
+  @@index([createdAt])
+}
+
+// ============================================
+// ENUMS
+// ============================================
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  REFUNDED
+  NO_SHOW
+}
+
+// ============================================
+// PAYMENT MODEL (Optional - for future use)
+// ============================================
+model Payment {
+  id              String        @id @default(cuid())
+  bookingId       String
+  amount          Decimal       @db.Decimal(10, 2)
+  currency        String        @default("INR")
+  status          PaymentStatus @default(PENDING)
+  provider        String?       // razorpay, stripe, etc.
+  providerPaymentId String?     @unique
+  providerOrderId   String?
+  method          String?       // card, upi, netbanking
+  failureReason   String?
+  metadata        Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([bookingId])
+  @@index([status])
+  @@index([providerPaymentId])
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
